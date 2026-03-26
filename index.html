@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reto de Historia: Imperios Medievales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .option-card { transition: all 0.2s ease; }
+        .option-card:hover:not(.disabled) { transform: translateY(-2px); border-color: #6366f1; }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .disabled { cursor: not-allowed; opacity: 0.8; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="app" class="max-w-2xl w-full">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="glass p-8 rounded-3xl shadow-xl text-center">
+            <div class="w-20 h-20 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fa-solid fa-book-relics fa-3x"></i>
+                <i class="fa-solid fa-monument text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-slate-800 mb-4">Reto de Historia: Imperios Medievales</h1>
+            <p class="text-slate-600 mb-8">Pon a prueba tus conocimientos sobre los Imperios Bizantino y Carolingio basándote en el material de clase.</p>
+            <button onclick="quiz.start()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-2xl transition-all transform hover:scale-105 shadow-lg shadow-indigo-200">
+                Comenzar Quiz
+            </button>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="quiz-screen" class="glass p-8 rounded-3xl shadow-xl hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-sm font-semibold text-indigo-600 uppercase tracking-wider" id="progress-text">Pregunta 1 de 10</span>
+                <span class="text-sm font-bold text-slate-500" id="score-text">Puntos: 0</span>
+            </div>
+            
+            <div class="w-full bg-slate-200 h-2 rounded-full mb-8">
+                <div id="progress-bar" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 10%"></div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-bold text-slate-800 mb-6 leading-tight"></h2>
+
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- Las opciones se generarán aquí -->
+            </div>
+
+            <div id="feedback-area" class="hidden p-4 rounded-2xl mb-6">
+                <p id="feedback-text" class="text-sm font-medium"></p>
+            </div>
+
+            <button id="next-btn" onclick="quiz.next()" class="hidden w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-6 rounded-2xl transition-all">
+                Siguiente Pregunta <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="glass p-10 rounded-3xl shadow-xl text-center hidden">
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">¡Quiz Completado!</h2>
+            <p class="text-slate-600 mb-8">Aquí tienes tu desempeño histórico:</p>
+            
+            <div class="text-6xl font-black text-indigo-600 mb-4" id="final-score">0/10</div>
+            <p id="result-message" class="text-lg font-medium text-slate-700 mb-8"></p>
+
+            <button onclick="location.reload()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-10 rounded-2xl transition-all">
+                Intentar de nuevo
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "¿Qué emperador bizantino fue responsable de la recopilación de las leyes romanas en un nuevo código legislativo que aún influye en el derecho moderno?",
+                options: [
+                    { text: "Justiniano", correct: true, feedback: "¡Correcto! Bajo su reinado se creó el Corpus Iuris Civilis." },
+                    { text: "Carlomagno", correct: false, feedback: "Incorrecto. Carlomagno se enfocó en la unificación de Europa Occidental, no en el derecho romano." },
+                    { text: "Clodoveo", correct: false, feedback: "Incorrecto. Fue el fundador de la dinastía Merovingia." },
+                    { text: "Carlos Martel", correct: false, feedback: "Incorrecto. Se le reconoce por victorias militares como Poitiers." }
+                ]
+            },
+            {
+                question: "En el Imperio Bizantino, el término 'Cesaropapismo' se refería a:",
+                options: [
+                    { text: "La separación total entre los asuntos del Estado y los de la Iglesia.", correct: false, feedback: "Al contrario, el Cesaropapismo une ambos poderes." },
+                    { text: "El sistema donde el Emperador ostentaba tanto el poder político como el religioso.", correct: true, feedback: "¡Exacto! El Basileus era el representante de Dios en la Tierra." },
+                    { text: "Un gobierno dirigido exclusivamente por comerciantes.", correct: false, feedback: "Falso. El poder residía en el emperador." },
+                    { text: "La elección del Papa por parte de los ciudadanos.", correct: false, feedback: "Incorrecto. Se trataba del poder del emperador sobre la iglesia." }
+                ]
+            },
+            {
+                question: "¿Cuál fue el principal centro social y político de Constantinopla, donde las facciones de los 'Azules' y 'Verdes' se enfrentaban?",
+                options: [
+                    { text: "El Foro de Constantino", correct: false, feedback: "Era comercial, pero no el lugar de las carreras de carros." },
+                    { text: "La Basílica de Santa Sofía", correct: false, feedback: "Es el centro religioso, no social de competencias." },
+                    { text: "El Hipódromo", correct: true, feedback: "¡Correcto! Allí las carreras de carros movilizaban a toda la sociedad." },
+                    { text: "El Palacio de Aquisgrán", correct: false, feedback: "Ese palacio estaba en el Imperio Carolingio." }
+                ]
+            },
+            {
+                question: "¿Qué hito marcó la transición de la dinastía Merovingia a la Carolingia en el Reino Franco?",
+                options: [
+                    { text: "La muerte de Clodoveo en el 511.", correct: false, feedback: "Eso inició divisiones, pero no el cambio de dinastía." },
+                    { text: "El ascenso de Pipino el Breve, quien derrocó al último rey merovingio.", correct: true, feedback: "¡Correcto! Con el apoyo del Papa puso fin a los 'reyes holgazanes'." },
+                    { text: "La firma del Tratado de Verdún.", correct: false, feedback: "Sucedió mucho después para dividir el imperio." },
+                    { text: "La conversión al catolicismo en el 498.", correct: false, feedback: "Fue un logro merovingio de Clodoveo." }
+                ]
+            },
+            {
+                question: "Los 'Missi Dominici' en la administración carolingia cumplían la función de:",
+                options: [
+                    { text: "Liderar los ejércitos en las Marcas.", correct: false, feedback: "Esa era tarea de los marqueses." },
+                    { text: "Ser los inspectores imperiales que supervisaban los territorios.", correct: true, feedback: "¡Correcto! Eran los 'enviados del señor' para vigilar a los nobles." },
+                    { text: "Copiar libros antiguos en monasterios.", correct: false, feedback: "Esa era labor de los monjes copistas." },
+                    { text: "Administrar la economía desde Aquisgrán.", correct: false, feedback: "Eso correspondía a cargos de la corte como el Chambelán." }
+                ]
+            },
+            {
+                question: "Durante el Renacimiento Carolingio, se desarrolló la 'Minúscula Carolingia'. ¿Qué era?",
+                options: [
+                    { text: "Una moneda de poco valor.", correct: false, feedback: "No, la moneda fuerte era el Sólido (en Bizancio)." },
+                    { text: "Un nuevo tipo de escritura más legible.", correct: true, feedback: "¡Correcto! Permitió unificar la cultura y estandarizar el conocimiento." },
+                    { text: "Un tipo de escuela para campesinos.", correct: false, feedback: "No, las escuelas eran Palatinas, Conventuales y Parroquiales." },
+                    { text: "Una estrategia militar de infantería.", correct: false, feedback: "Incorrecto, es un término caligráfico." }
+                ]
+            },
+            {
+                question: "Verdadero o Falso: El Imperio Bizantino cambió su idioma oficial del latín al griego.",
+                options: [
+                    { text: "Verdadero", correct: true, feedback: "¡Correcto! Se alejaron de las costumbres occidentales para acercarse a las griegas." },
+                    { text: "Falso", correct: false, feedback: "Incorrecto. Efectivamente hubo una helenización del imperio." }
+                ]
+            },
+            {
+                question: "Verdadero o Falso: El 'Sólido' de oro fue la moneda estándar del comercio internacional por siglos.",
+                options: [
+                    { text: "Verdadero", correct: true, feedback: "¡Correcto! Bizancio controlaba la economía con esta moneda estable." },
+                    { text: "Falso", correct: false, feedback: "Incorrecto. El sólido fue efectivamente la referencia mundial." }
+                ]
+            },
+            {
+                question: "Verdadero o Falso: La 'Iconoclasia' consistía en la destrucción de imágenes religiosas.",
+                options: [
+                    { text: "Verdadero", correct: true, feedback: "¡Correcto! Esto generó grandes tensiones políticas y pérdida de arte." },
+                    { text: "Falso", correct: false, feedback: "Incorrecto. Iconoclasia significa romper imágenes." }
+                ]
+            },
+            {
+                question: "Verdadero o Falso: El Tratado de Verdún dividió el Imperio Carolingio en tres partes entre los nietos de Carlomagno.",
+                options: [
+                    { text: "Verdadero", correct: true, feedback: "¡Exacto! El territorio se repartió entre Lotario, Luis el Germánico y Carlos el Calvo." },
+                    { text: "Falso", correct: false, feedback: "Incorrecto. Este tratado marcó el fin de la unidad imperial." }
+                ]
+            }
+        ];
+
+        const quiz = {
+            currentIdx: 0,
+            score: 0,
+            answered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.answered = false;
+                const q = quizData[this.currentIdx];
+                document.getElementById('question-text').innerText = q.question;
+                document.getElementById('progress-text').innerText = `Pregunta ${this.currentIdx + 1} de ${quizData.length}`;
+                document.getElementById('progress-bar').style.width = `${((this.currentIdx + 1) / quizData.length) * 100}%`;
+                document.getElementById('score-text').innerText = `Puntos: ${this.score}`;
+                
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "option-card w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 font-medium text-slate-700 flex items-center";
+                    btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mr-3 text-xs font-bold">${String.fromCharCode(65 + index)}</span> ${opt.text}`;
+                    btn.onclick = () => this.handleAnswer(index, btn);
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('feedback-area').className = 'hidden p-4 rounded-2xl mb-6';
+                document.getElementById('next-btn').classList.add('hidden');
+            },
+
+            handleAnswer(idx, btnElement) {
+                if (this.answered) return;
+                this.answered = true;
+                
+                const q = quizData[this.currentIdx];
+                const option = q.options[idx];
+                const feedbackArea = document.getElementById('feedback-area');
+                const feedbackText = document.getElementById('feedback-text');
+                
+                // Deshabilitar todas las opciones
+                Array.from(document.getElementById('options-container').children).forEach(btn => {
+                    btn.classList.add('disabled');
+                });
+
+                if (option.correct) {
+                    this.score++;
+                    btnElement.classList.add('correct');
+                    feedbackArea.className = 'p-4 rounded-2xl mb-6 bg-green-100 text-green-800 block';
+                    feedbackText.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> ${option.feedback}`;
+                } else {
+                    btnElement.classList.add('incorrect');
+                    feedbackArea.className = 'p-4 rounded-2xl mb-6 bg-red-100 text-red-800 block';
+                    feedbackText.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2"></i> ${option.feedback}`;
+                    
+                    // Mostrar cuál era la correcta
+                    Array.from(document.getElementById('options-container').children).forEach((btn, i) => {
+                        if (q.options[i].correct) btn.classList.add('correct');
+                    });
+                }
+
+                document.getElementById('score-text').innerText = `Puntos: ${this.score}`;
+                document.getElementById('next-btn').classList.remove('hidden');
+            },
+
+            next() {
+                this.currentIdx++;
+                if (this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = `${this.score}/${quizData.length}`;
+                
+                let msg = "";
+                const percent = (this.score / quizData.length) * 100;
+                if (percent === 100) msg = "¡Impresionante! Eres un auténtico Basileus.";
+                else if (percent >= 70) msg = "¡Muy bien! Tienes madera de Emperador.";
+                else if (percent >= 50) msg = "Aprobado, pero el Imperio necesita más estudio.";
+                else msg = "Parece que has caído en manos de los 'Reyes Holgazanes'. ¡A estudiar!";
+                
+                document.getElementById('result-message').innerText = msg;
+            }
+        };
+    </script>
+</body>
+</html>
